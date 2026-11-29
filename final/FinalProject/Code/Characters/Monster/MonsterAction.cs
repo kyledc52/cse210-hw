@@ -5,6 +5,9 @@ public class MonsterAction
     private int _returnTargetRow;
     private int _returnTargetCol;
 
+    private DateTime _lastMoveTime = DateTime.Now;
+    private int _movementDelay = 1000;
+
     private int _lastSeenPosRow;
     private int _lastSeenPosCol;
 
@@ -12,6 +15,24 @@ public class MonsterAction
     {
         _monster = monster;
         _monsterPatrol = mPatrol;
+    }
+
+    public void SetMovementDelay(int milliseconds)
+    {
+        _movementDelay = milliseconds;
+    } 
+
+    public bool IsTimeToMove()
+    {
+        // Count up til we get to movement delay value
+        if ((DateTime.Now - _lastMoveTime).TotalMilliseconds >= _movementDelay)
+        {
+            Console.WriteLine((DateTime.Now - _lastMoveTime).TotalMilliseconds >= _movementDelay);
+            _lastMoveTime = DateTime.Now;
+            return true;
+        }
+        // Console.WriteLine("Time to not move!");
+        return false;
     }
 
     public void Chase(int targetRow, int targetCol)
@@ -23,7 +44,6 @@ public class MonsterAction
 
         if (_monster.IsNearPlayer(targetRow, targetCol, out int rowGap, out int colGap))
         {
-            // Console.WriteLine("Still within alert distance!");
             _monster.SetPatrolState();
             
             // What path should the monster take (row or col)
@@ -51,6 +71,7 @@ public class MonsterAction
         }
     }
 
+    // Not done
     public void Search()
     {
         (int distance, (int row, int col) closestPoint) = _monsterPatrol.GetClosestPoint();

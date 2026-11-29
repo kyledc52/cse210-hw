@@ -6,11 +6,11 @@ class Program
     {
         MapHandler maps = new MapHandler();
 
-        maps.GenerateMap("Main", 15, 15, true);
-        maps.GenerateMap("Side", 6, 6);
+        maps.GenerateMapObject("Main", 15, 15, true);
+        maps.GenerateMapObject("Side", 6, 6);
 
         Map mainMap = maps.GetMap("Main");
-        Map sideMap = maps.GetMap("Side");
+        // Map sideMap = maps.GetMap("Side");
 
         Console.CursorVisible = false;
         Console.Clear();
@@ -27,12 +27,11 @@ class Program
             mainMap.Display();
 
             // handles AI logic
-            mainMap.MoveMonster();
+            mainMap.MoveMonsterIfReady();
             
 
             Thread.Sleep(16);
             // Console.Clear();
         }
-        
     }
 }

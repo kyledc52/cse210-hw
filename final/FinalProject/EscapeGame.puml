@@ -1,0 +1,174 @@
+@startuml
+left to right direction
+skinparam nodesep 20
+skinparam ranksep 25
+
+class Program {
+    + Main() : void
+    + DisplayStartMenu() : void
+}
+
+class MapHandler {
+    - _dict : dictionary<String, Map>
+
+    + GenerateMapObject(mapName : string, row : int, col : int, isMainMap : bool)
+    + DisplayMap(mapName : string) : void
+    + GetMap() : Map
+}
+
+class Map {
+    - _monster : Monster
+    - _player : Player
+    
+    + GenerateMap() : void
+    + GenerateObjects() : void
+    + GenerateGate() : void
+    + GenerateGenerator() : void
+    + PlaceMonster() : void
+    + MoveMonster() : void
+    + PlacePlayer() : void
+    + MovePlayer() : void
+}
+
+class Character {
+    - _row : int
+    - _col : int
+
+    + GetPosition() : (int, int)
+    + SetPosition() : void
+    + Interact() : void
+}
+
+class Player {
+    - _map : Map
+
+    + Interact() : void
+}
+
+class PlayerAction {
+    - _player : Player
+    - _currentHeldItem : Item
+
+    + Use() : void
+    + Move(key : char) : void
+}
+
+class Monster {
+    - _map : Map
+    - _currentMonsterState : MonsterState
+
+    + SetMonsterState(state : MonsterState) : void
+    + GetMonsterState() : MonsterState
+    + IsOnPlayer() : bool
+    + Interact() : void
+}
+
+class MonsterAction {
+    - _monster : Monster
+
+    + Chase() : void
+    + Search() : void
+    + ReturnToPatrol() : void
+    + Patrol() : void
+    + DefeatPlayer() : void
+}
+
+' DisplayItem() will display the held item at the bottom of map
+class Item {
+    - _holdingItem : bool
+    - _usedItem : bool
+    - _allowedAmount : int
+
+    + IsHoldingItem() : bool
+    + UsedItem() : bool
+    + DisplayItem() : void
+}
+
+class GasCan {
+    - _generator : Generator
+}
+
+class Generator {
+    - _targetAmtOfGas : int
+    - _curAmountOfGas : int
+    - _isPoweredOn : bool
+    
+    + IsOn() : bool
+    + TryPowerOn() : void
+}
+
+class Gate {
+    - _isOpen : bool
+
+    + OpenGate()
+}
+
+class Task {
+    - _type : string
+    - _finished : bool
+
+    + GetTaskType() : string
+    + SetFinished(value : bool) : void
+    + GetStatus() : bool
+}
+
+class SecretCodeGame {
+    - _collectedNumbers : List<int>
+
+    + EnterDigit() : void
+    + EnteredFullCode() : void
+    + Display() : void
+}
+
+class WordUnscrambleGame {
+    - _randWords : List<int>
+    - _complete : bool
+
+    + DisplayMixedWord() : void
+    + WordMatchesWord() : bool
+}
+
+class Code {
+    - _correctCode : int
+    
+    + GetCode() : int
+}
+
+class CodeValue {
+    - _number : int
+    - _numberPosition : int
+
+    + GetCodeValue() : int
+}
+
+
+Character <|-- Monster
+Character <|-- Player
+
+Item <|-- GasCan
+
+Task <|-- SecretCodeGame
+Task <|-- WordUnscrambleGame
+
+Code <|-- CodeValue
+
+MapHandler --> Map
+Map --> Monster
+Map --> Player
+Map --> Item
+Map --> Generator
+Map --> Gate
+
+Gate --> SecretCodeGame
+Gate --> Code
+Generator --> WordUnscrambleGame
+GasCan --> Generator
+
+Monster --> MonsterAction
+
+Player --> PlayerAction
+Player --> Item
+
+Program --> MapHandler
+
+@enduml

@@ -6,7 +6,7 @@ public class MapHandler
     {
     }
 
-    public void GenerateMap(string mapName, int rowAmt, int colAmt, bool isMainMap = false)
+    public void GenerateMapObject(string mapName, int rowAmt, int colAmt, bool isMainMap = false)
     {
         string lowerMapName = mapName.ToLower();
 

@@ -4,13 +4,9 @@ public class Monster : Character
     private Map _map;
     private MonsterAction _monsterAction;
     private MonsterPatrol _monsterPatrol;
-    private int _alertDistance = 2;
-
-    // private List<(int, int)> _patrolPoints;
-
-    private DateTime _lastMoveTime = DateTime.Now;
-
-    private enum MonsterState
+    private _MonsterState _currentMonsterState = _MonsterState.Patrol;
+    private int _alertDistance = 10;
+    private enum _MonsterState
     {
         Patrol,
         Chase,
@@ -18,12 +14,9 @@ public class Monster : Character
         ReturnToPatrol
     }
 
-    private MonsterState _currentMonsterState = MonsterState.Patrol;
-
     public Monster(Map map)
     {
         _map = map;
-
 
         (int rowAmt, int colAmt) = _map.GetRowColPos();
         _monsterPatrol = new MonsterPatrol(this, rowAmt / 2, colAmt / 2, 4, 7);
@@ -32,11 +25,6 @@ public class Monster : Character
         _monsterAction = new MonsterAction(this, _monsterPatrol);
     }
 
-    // public Monster()
-    // {
-    //     // for testing
-    // }
-
     public Enum GetCurrentMonsterState()
     {
         return _currentMonsterState;
@@ -44,75 +32,74 @@ public class Monster : Character
 
     public bool IsPatrolling()
     {
-        return _currentMonsterState == MonsterState.Patrol;
+        return _currentMonsterState == _MonsterState.Patrol;
     }
 
     public bool IsChasing()
     {
-        return _currentMonsterState == MonsterState.Chase;
+        return _currentMonsterState == _MonsterState.Chase;
     }
 
     public bool IsSearching()
     {
-        return _currentMonsterState == MonsterState.Search;
+        return _currentMonsterState == _MonsterState.Search;
     }
 
     public bool IsReturningToPatrol()
     {
-        return _currentMonsterState == MonsterState.ReturnToPatrol;
-    }
-
-    public DateTime GetTimeNow()
-    {
-        return _lastMoveTime;
+        return _currentMonsterState == _MonsterState.ReturnToPatrol;
     }
 
     public void SetPatrolState()
     {
-        _currentMonsterState = MonsterState.Patrol;
+        _currentMonsterState = _MonsterState.Patrol;
     }
 
     public void SetChaseState()
     {
-        _currentMonsterState = MonsterState.Chase;
+        _currentMonsterState = _MonsterState.Chase;
     }
 
     public void SetSearchState()
     {
-        _currentMonsterState = MonsterState.Search;
+        _currentMonsterState = _MonsterState.Search;
     }
 
     public void SetReturnToPatrolState()
     {
-        _currentMonsterState = MonsterState.ReturnToPatrol;
+        _currentMonsterState = _MonsterState.ReturnToPatrol;
     }
 
     public void UpdateBehavior(int targetRow, int targetCol)
     {
-        if (_currentMonsterState == MonsterState.Patrol)
+        if (_currentMonsterState == _MonsterState.Patrol)
         {
             if (IsNearPlayer(targetRow, targetCol, out int rowGap, out int colGap))
             {
-                // Console.WriteLine("Chase method called");
+                // Start chasining
+                _monsterAction.SetMovementDelay(500);
                 _monsterAction.Chase(targetRow, targetCol);
             }
             else
             {
+                // Just keep patrolling
+                _monsterAction.SetMovementDelay(1000);
                 _monsterPatrol.Patrol();
             }
         }
-        else if (_currentMonsterState == MonsterState.Chase)
-{
+        else if (_currentMonsterState == _MonsterState.Chase)
+        {
             // Console.WriteLine("Entering Chase branch");
             _monsterAction.Chase(targetRow, targetCol);
             // Console.WriteLine("Chasing");
-}
-        else if (_currentMonsterState == MonsterState.Search)
+        }
+        else if (_currentMonsterState == _MonsterState.Search)
         {
             _monsterAction.Search();
         }
-        else if (_currentMonsterState == MonsterState.ReturnToPatrol)
+        else if (_currentMonsterState == _MonsterState.ReturnToPatrol)
         {
+            _monsterAction.SetMovementDelay(1000);
             _monsterAction.ReturnToPatrol();
         }
     }
@@ -135,6 +122,11 @@ public class Monster : Character
         return distance < _alertDistance;
     }
 
+    public bool IsTimeToMoveMonster()
+    {
+        bool move = _monsterAction.IsTimeToMove();
+        return move;
+    }
 
     public override void Interact()
     {

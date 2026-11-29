@@ -9,7 +9,6 @@ public class Map
     private Generator _generator = new Generator();
     private Monster _monster;
     private char _charUnderMonster;
-
     private int _playerRow = 2;
     private int _playerCol = 2;
 
@@ -31,6 +30,14 @@ public class Map
             // Row is y and column is x
             // _monster = new Monster(_rowAmt / 2, _colAmt / 2, 4, 7);
             PlaceMonster();
+        }
+    }
+
+    public void MoveMonsterIfReady()
+    {
+        if (_monster.IsTimeToMoveMonster())
+        {
+            MoveMonster();
         }
     }
 
