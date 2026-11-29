@@ -1,0 +1,5 @@
+11520
+SimpleGoal:Simp,This is a simple goal,20,True
+CheckListGoal:Check,This is a checklist goal,30,True,5,5,50
+EternalGoal:Temple,Go to the temple,100,False
+EternalGoal:TestGoal,this is a test goal,1000,False
