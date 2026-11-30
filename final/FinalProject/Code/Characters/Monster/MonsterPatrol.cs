@@ -41,6 +41,16 @@ public class MonsterPatrol
 
         _monster.SetPosition(row, col);
     }
+
+    public void SetPatrolPosition(int targetRow, int targetCol)
+    {
+        // Opposite of elipse calculation to find angle
+        // undo translate and scaling
+        double colRatio = (targetCol - _centerCol) / (double)_radiusCol;
+        double rowRatio = (targetRow - _centerRow) / (double)_radiusRow;
+
+        _angle = Math.Atan2(rowRatio, colRatio);
+    }
     
     public void CalculatePatrolPoints()
     {
@@ -58,18 +68,19 @@ public class MonsterPatrol
         }
     }
 
-    public (int, (int, int)) GetClosestPoint()
+    public (int, int) GetClosestPoint()
     {
-        // Loop through and compare all row and col values to monster value and pick closest one
-        (int monsterRow, int monsterCol) = _monster.GetPosition();
-        (int row, int col) closestPoint = (0, 0);
-        double closestDistance = double.MaxValue;
+        (int mRow, int mCol) = _monster.GetPosition();
+        (int closestRow, int closestCol) closestPoint = (0, 0);
 
+        // Loop through and compare all row and col values to monster value and pick closest one
+        double closestDistance = double.MaxValue;
         for (int i = 0; i < _patrolPoints.Count; i++)
         {
-            (int patrolRow, int patrolCol) = _patrolPoints[i];
+            (int patrolPointRow, int patrolPointCol) = _patrolPoints[i];
 
-            double distanceToPatrolPoint = CalculateDistance((monsterRow, monsterCol), (patrolRow, patrolCol));
+            // Get distance between monster and current patrol point
+            double distanceToPatrolPoint = CalculateDistance((mRow, mCol), (patrolPointRow, patrolPointCol));
 
             // Compare patrol point distance to closest distance
             if (distanceToPatrolPoint < closestDistance)
@@ -79,7 +90,7 @@ public class MonsterPatrol
             }
         }
 
-        return ((int)closestDistance, closestPoint);
+        return closestPoint;
     }
     
     public double CalculateDistance((int row1, int col1) pos1, (int row2, int col2) pos2)

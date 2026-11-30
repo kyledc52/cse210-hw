@@ -5,7 +5,7 @@ public class Monster : Character
     private MonsterAction _monsterAction;
     private MonsterPatrol _monsterPatrol;
     private _MonsterState _currentMonsterState = _MonsterState.Patrol;
-    private int _alertDistance = 10;
+    private int _alertDistance = 4;
     private enum _MonsterState
     {
         Patrol,
@@ -74,15 +74,16 @@ public class Monster : Character
     {
         if (_currentMonsterState == _MonsterState.Patrol)
         {
+            // If it's patrolling and sees a player
             if (IsNearPlayer(targetRow, targetCol, out int rowGap, out int colGap))
             {
-                // Start chasining
+                // Start chasining player faster than patrol speed
                 _monsterAction.SetMovementDelay(500);
                 _monsterAction.Chase(targetRow, targetCol);
             }
             else
             {
-                // Just keep patrolling
+                // If it doesn't see a player, keep moving
                 _monsterAction.SetMovementDelay(1000);
                 _monsterPatrol.Patrol();
             }
@@ -95,25 +96,26 @@ public class Monster : Character
         }
         else if (_currentMonsterState == _MonsterState.Search)
         {
-            _monsterAction.Search();
+            _monsterAction.Search(targetRow, targetCol);
         }
         else if (_currentMonsterState == _MonsterState.ReturnToPatrol)
         {
+            (int returnRow, int returnCol) = _monsterAction.GetReturnRow();
             _monsterAction.SetMovementDelay(1000);
-            _monsterAction.ReturnToPatrol();
+            _monsterAction.ReturnToPatrol(returnRow, returnCol);
         }
     }
 
     public bool IsNearPlayer(int targetRow, int targetCol, out int rowGap, out int colGap) // y, x
     {
         // Get monster position
-        (int row, int col) monsterPos = GetPosition();
+        (int mRow, int mCol) = GetPosition();
 
         // Calculate distance to player
         // target minus monster = direction from monster to player
         // start with where you want to go (the target)
-        rowGap = targetRow - monsterPos.row; // y
-        colGap = targetCol - monsterPos.col; // x
+        rowGap = targetRow - mRow; // y
+        colGap = targetCol - mCol; // x
 
         // Pythagorean Theorum (straight line distance)
         double distance = Math.Sqrt(Math.Pow(rowGap, 2) + Math.Pow(colGap, 2));

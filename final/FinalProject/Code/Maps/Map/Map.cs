@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 public class Map
 {
     List<List<char>> _map = new List<List<char>>();
@@ -8,9 +11,9 @@ public class Map
     private Gate gate = new Gate();
     private Generator _generator = new Generator();
     private Monster _monster;
+    private Player _player;
     private char _charUnderMonster;
-    private int _playerRow = 2;
-    private int _playerCol = 2;
+    private char _charUnderPlayer;
 
     public Map(string mapName, int rowAmt, int colAmt, bool isMainMap = false)
     {
@@ -20,17 +23,64 @@ public class Map
         _isMainMap = isMainMap;
 
         _monster = new Monster(this);
+        _player = new Player(0, 0, this);
 
         GenerateMap();
 
         if (_isMainMap)
         {
             GenerateObjects();
-
-            // Row is y and column is x
-            // _monster = new Monster(_rowAmt / 2, _colAmt / 2, 4, 7);
+            PlacePlayer();
             PlaceMonster();
         }
+    }
+
+    public (int, int) GetMonsterPosition()
+    {
+        return _monster.GetPosition();
+    }
+
+    public (int, int) GetRowColPos()
+    {
+        return (_rowAmt, _colAmt);
+    }
+
+    private void PlaceMonster()
+    {
+        (int row, int col) = _monster.GetPosition();
+        _charUnderMonster = _map[row][col];
+
+        if (_charUnderPlayer == 'P')
+        {
+            _charUnderPlayer = '-';
+        }
+
+        _map[row][col] = 'M';
+    }
+
+    private void PlacePlayer()
+    {
+        (int newRow, int newCol) = _player.GetPosition();
+        _charUnderPlayer = _map[newRow][newCol];
+
+        if (_charUnderPlayer == 'M')
+        {
+            _charUnderPlayer = '-';
+        }
+
+        _map[newRow][newCol] = 'P';
+    }
+
+    public void MoveMonster()
+    {
+        (int oldRow, int oldCol) = _monster.GetPosition();
+        _map[oldRow][oldCol] = _charUnderMonster;
+
+        (int pRow, int pCol) = _player.GetPosition();
+
+        _monster.UpdateBehavior(pRow, pCol);
+
+        PlaceMonster();
     }
 
     public void MoveMonsterIfReady()
@@ -41,27 +91,38 @@ public class Map
         }
     }
 
-    public (int, int) GetRowColPos()
+    public void MovePlayer()
     {
-        return (_rowAmt, _colAmt);
+        (int oldRow, int oldCol) = _player.GetPosition();
+        _map[oldRow][oldCol] = _charUnderPlayer;
+
+        _player.UpdateUserPosition();
+
+        PlacePlayer();
     }
 
-    private void PlaceMonster()
+    public void SetPlayerInput(ConsoleKey key)
     {
-        // monster patrol method sets the position initially
-        (int row, int col) = _monster.GetPosition();
-        _charUnderMonster = _map[row][col];
-        _map[row][col] = 'M';
-    }
-
-    public void MoveMonster()
-    {
-        (int oldRow, int oldCol) = _monster.GetPosition();
-        _map[oldRow][oldCol] = _charUnderMonster;
-
-        _monster.UpdateBehavior(_playerRow, _playerCol);
-
-        PlaceMonster();
+        if (key == ConsoleKey.W)
+        {
+            _player.SetForwardState();
+        }
+        else if (key == ConsoleKey.S)
+        {
+            _player.SetBackwardsState();
+        }
+        else if (key == ConsoleKey.A)
+        {
+            _player.SetLeftState();
+        }
+        else if (key == ConsoleKey.D)
+        {
+            _player.SetRightState();
+        }
+        else
+        {
+            _player.SetIdleState();
+        }
     }
 
     public void GenerateObjects()
@@ -72,7 +133,6 @@ public class Map
 
     private void GenerateGenerator()
     {
-        // Generator will only be in main map
         if (!_isMainMap)
         {
             return;
@@ -89,7 +149,7 @@ public class Map
     private void GenerateGate()
     {
         int len = _map[0].Count;
-        
+
         int leftMiddle = (len - 1) / 2;
         int rightMiddle = len / 2;
 
@@ -99,7 +159,7 @@ public class Map
         int width = gateEnd - gateStart;
 
         FillArea(0, gateStart, 1, width, '|', '|', '=');
-        
+
         gate.SetIndex(0, gateEnd);
         gate.SetSize(1, width);
     }
@@ -109,10 +169,12 @@ public class Map
         for (int row = 0; row < _rowAmt; row++)
         {
             List<char> curRow = new List<char>();
+
             for (int col = 0; col < _colAmt; col++)
             {
                 curRow.Add('-');
             }
+
             _map.Add(curRow);
         }
     }
@@ -125,6 +187,7 @@ public class Map
             {
                 Console.Write($"  {c}  ");
             }
+
             Console.WriteLine();
         }
     }
@@ -134,7 +197,8 @@ public class Map
         _map[row][col] = c;
     }
 
-    public void FillArea(int row, int col, int height, int width, char startChar, char endChar, char middleChar = '~')
+    public void FillArea(int row, int col, int height, int width,
+        char startChar, char endChar, char middleChar = '~')
     {
         for (int r = row; r < row + height; r++)
         {

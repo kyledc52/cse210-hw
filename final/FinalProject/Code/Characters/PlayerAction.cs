@@ -1,0 +1,59 @@
+public class PlayerAction
+{
+    private Player _player;
+    private Map _map;
+
+    public PlayerAction(Player player, Map map)
+    {
+        _player = player;
+        _map = map;
+    }
+
+    public void Move()
+    {
+        (int row, int col) = _player.GetPosition();
+        int newRow = 0;
+        int newCol = 0;
+
+        if (_player.IsMovingForward())
+        {
+            // _player.SetPosition(row - 1, col);
+            newRow = row - 1;
+            newCol = col;
+        }
+        else if (_player.IsMovingBackwards())
+        {
+            // _player.SetPosition(row + 1, col);
+            newRow = row + 1;
+            newCol = col;
+        }
+        else if (_player.IsMovingLeft())
+        {
+            // _player.SetPosition(row, col - 1);
+            newRow = row;
+            newCol = col - 1;
+        }
+        else if (_player.IsMovingRight())
+        {
+            // _player.SetPosition(row, col + 1);
+            newRow = row;
+            newCol = col + 1;
+        }
+        else if (_player.IsIdleing())
+        {
+            _player.SetPosition(row, col);
+        }
+
+        if (!IsMonsterAtPostion(newRow, newCol))
+        {
+            _player.SetPosition(newRow, newCol);
+        }
+    }
+
+    public bool IsMonsterAtPostion(int pRow, int pCol)
+    {
+        (int mRow, int mCol) = _map.GetMonsterPosition();
+
+        return pRow == mRow && pCol == mCol;
+    }
+}

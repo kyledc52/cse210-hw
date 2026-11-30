@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 
 class Program
 {
@@ -10,28 +11,27 @@ class Program
         maps.GenerateMapObject("Side", 6, 6);
 
         Map mainMap = maps.GetMap("Main");
-        // Map sideMap = maps.GetMap("Side");
+        Map sideMap = maps.GetMap("Side");
 
         Console.CursorVisible = false;
         Console.Clear();
+
         while (true)
         {
             if (Console.KeyAvailable)
             {
                 ConsoleKey key = Console.ReadKey(true).Key;
-                Console.WriteLine(key);
+                mainMap.SetPlayerInput(key);
+                mainMap.MovePlayer();
             }
+
             Console.SetCursorPosition(0, 0);
 
-            // shows map
             mainMap.Display();
 
-            // handles AI logic
             mainMap.MoveMonsterIfReady();
-            
 
             Thread.Sleep(16);
-            // Console.Clear();
         }
     }
 }
