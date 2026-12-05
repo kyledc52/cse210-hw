@@ -12,8 +12,8 @@ public class PlayerAction
     public void Move()
     {
         (int row, int col) = _player.GetPosition();
-        int newRow = 0;
-        int newCol = 0;
+        int newRow = row;
+        int newCol = col;
 
         if (_player.IsMovingForward())
         {
@@ -31,6 +31,7 @@ public class PlayerAction
         {
             // _player.SetPosition(row, col - 1);
             newRow = row;
+            // here
             newCol = col - 1;
         }
         else if (_player.IsMovingRight())
@@ -44,12 +45,14 @@ public class PlayerAction
             _player.SetPosition(row, col);
         }
 
-        if (!IsMonsterAtPostion(newRow, newCol))
+        // If the user is inside the map, set the postion
+        if (_map.IsInsideMap(newRow, newCol) && !IsMonsterAtPostion(newRow, newCol) && !_map.IsPositionBlocked(newRow, newCol))
         {
             _player.SetPosition(newRow, newCol);
         }
     }
 
+    // Checks to see if the player is going to go to where the monster is. We don't want that
     public bool IsMonsterAtPostion(int pRow, int pCol)
     {
         (int mRow, int mCol) = _map.GetMonsterPosition();

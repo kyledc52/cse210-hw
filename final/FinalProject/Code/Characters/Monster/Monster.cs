@@ -1,4 +1,6 @@
 
+using System.Diagnostics;
+
 public class Monster : Character
 {
     private Map _map;
@@ -6,6 +8,8 @@ public class Monster : Character
     private MonsterPatrol _monsterPatrol;
     private _MonsterState _currentMonsterState = _MonsterState.Patrol;
     private int _alertDistance = 4;
+    private Stopwatch _attackTimer = new Stopwatch();
+    private int _attackCooldown = 1;
     private enum _MonsterState
     {
         Patrol,
@@ -70,6 +74,7 @@ public class Monster : Character
         _currentMonsterState = _MonsterState.ReturnToPatrol;
     }
 
+    // Brain of monster
     public void UpdateBehavior(int targetRow, int targetCol)
     {
         if (_currentMonsterState == _MonsterState.Patrol)
@@ -130,8 +135,28 @@ public class Monster : Character
         return move;
     }
 
+    public Map GetMap()
+    {
+        return _map;
+    }
+
+    public Stopwatch GetAttackTimer()
+    {
+        return _attackTimer;
+    }
+
     public override void Interact()
     {
+        // Attack player
+        if (!_attackTimer.IsRunning) {
+            _map.SubtractFromPlayerHealth(25);
+            _attackTimer.Start();
+        }
 
+        if (_attackTimer.Elapsed.Seconds >= _attackCooldown)
+        {
+            _map.SubtractFromPlayerHealth(25);
+            _attackTimer.Restart();
+        }
     }
 }

@@ -1,15 +1,15 @@
 public class Player : Character
 {
-    private Map _map;
     private PlayerAction _playerAction;
     private PlayerState _currentState;
+
+    private int _health = 100;
 
     public Player(int startRow, int startCol, Map map)
     {
         SetPosition(startRow, startCol);
 
         _playerAction = new PlayerAction(this, map);
-        _map = map;
     }
 
     private enum PlayerState
@@ -19,6 +19,21 @@ public class Player : Character
         Backwards,
         Left,
         Right
+    }
+
+    public int GetHealth()
+    {
+        return _health;
+    }
+
+    public void SubtractAmountFromHealth(int healthAmt)
+    {
+        _health = _health - healthAmt;
+
+        if (_health < 0)
+        {
+            _health = 0;
+        }
     }
 
     public void UpdateUserPosition()
@@ -78,6 +93,6 @@ public class Player : Character
 
     public override void Interact()
     {
-
+        // interact with crate
     }
 }

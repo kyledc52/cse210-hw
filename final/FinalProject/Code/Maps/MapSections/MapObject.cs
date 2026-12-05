@@ -5,6 +5,18 @@ public abstract class MapObject
     private int _height;
     private int _width;
 
+    public MapObject(int row, int col, int height, int width)
+    {
+        _row = row;
+        _col = col;
+        _height = height;
+        _width = width;
+    }
+
+    public MapObject()
+    {
+    }
+
     public (int, int, int, int) GetBounds() 
     {
         return (_row, _col, _height, _width);
