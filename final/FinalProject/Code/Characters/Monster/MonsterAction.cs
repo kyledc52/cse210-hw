@@ -61,25 +61,28 @@ public class MonsterAction
         return (newRow, newCol);
     }
 
-    public void UpdateMonsterPosition(int newRow, int newCol, int targetRow, int targetCol, bool stopBeforeTarget)
+    // newRow = The row the monster is trying to move to.
+    // targetRow = The row the player is currently standing on.
+    public void UpdateMonsterPosition(int nextMonsterRow, int nextMonsterCol, int playerRow, int playerCol, bool stopBeforeTarget)
     {
-        (int mRow, int mCol) = _monster.GetPosition();
-
-        int rowDifference = Math.Abs(newRow - targetRow);
-        int colDifference = Math.Abs(newCol - targetCol);
-
-        _isNextToPlayerPosition = rowDifference + colDifference == 1;
-        // Console.WriteLine($"IsNextToPlayer: {_isNextToPlayerPosition}      ");
-
-        if (stopBeforeTarget && rowDifference == 0 && colDifference == 0)
+        if (stopBeforeTarget && nextMonsterRow == playerRow && nextMonsterCol == playerCol)
         {
             // don't move onto the player
-            _monster.GetAttackTimer().Reset();
             return;
         }
+        else
+        {
+            // Player isn't here
+            _monster.SetPosition(nextMonsterRow, nextMonsterCol);
+        }
         
-        // Player isn't here
-        _monster.SetPosition(newRow, newCol);
+        // Check the monster's actual position after attempting to move
+        (int mRow, int mCol) = _monster.GetPosition();
+
+        int rowDistance = Math.Abs(nextMonsterRow - playerRow);
+        int colDistance = Math.Abs(nextMonsterCol - playerCol);
+
+        _isNextToPlayerPosition = rowDistance + colDistance == 1; // 0 + 1 or 1 + 0
     }
 
     // Makes monster move to specified target using SetPosition() -> Map uses those values to move
@@ -94,17 +97,18 @@ public class MonsterAction
         int colGap = targetCol - mCol; // x
 
         // Used for Search()
-        if (rowGap == 0 && colGap == 0) { return; } // Monster has arrived :)
+        if (rowGap == 0 && colGap == 0) {
+            // Monster has arrived :)
+            return;
+        } 
 
         // Get the monsters next moving position on the map.
         (newRow, newCol) = GetNextPosition(newRow, newCol, rowGap, colGap);
 
-        Console.WriteLine($"Next Row: {newRow} Next Column: {newCol}");
-
         // Move the monster to the correct position
         UpdateMonsterPosition(newRow, newCol, targetRow, targetCol, stopBeforeTarget);
 
-        if (_isNextToPlayerPosition)
+        if (_isNextToPlayerPosition && _monster.IsChasing())
         {
             _monster.Interact();
         }
@@ -120,7 +124,6 @@ public class MonsterAction
     {
         // Get monster position
         (int mRow, int mCol) = _monster.GetPosition();
-        // (int newMRow, int newMCol) = _monster.GetPosition();
 
         // We need this if statement in case the player goes out of distance.
         if (_monster.IsNearPlayer(targetRow, targetCol, out int rowGap, out int colGap))
@@ -139,7 +142,6 @@ public class MonsterAction
         }
     }
 
-    // Not done
     public void Search(int targetRow, int targetCol)
     {
         // Break out of search if player is near by

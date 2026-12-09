@@ -59,4 +59,50 @@ public class PlayerAction
 
         return pRow == mRow && pCol == mCol;
     }
+
+    public void InteractWithGate()
+    {
+        Gate gate = _map.GetGate();
+        (int playerRow, int playerCol) = _player.GetPosition();
+
+        if (gate.IsNextTo(playerRow, playerCol))
+        {
+            gate.EnterCode();
+        }
+    }
+
+    public void InteractWithCrate()
+    {
+        CrateGroup crategroup = _map.GetCrateGroup();
+        WordUnscrableGame wordGame = _map.GetWordGame();
+        GateCode gateCode = _map.GetGateCode();
+
+        (int playerRow, int playerCol) = _player.GetPosition();
+        List<Crate> crates = crategroup.GetCratesList();
+
+        foreach (Crate crate in crates)
+        {
+            if (crate.IsNextTo(playerRow, playerCol) && !crate.IsOpened())
+            {
+                // User opened crate
+                bool userWonGame = wordGame.PlayScrambleGame();
+
+                if (wordGame.WasGamePlayed()) {
+                    Thread.Sleep(1000);
+                    Console.Clear();
+                }
+
+                if (userWonGame)
+                {
+                    crate.SetOpen();
+                    gateCode.SetRandomPieceActive();
+
+                    (int row, int col, int height, int width) = crate.GetBounds();
+                    _map.FillArea(row, col, height, width, crate.GetDisplayCharacter(), crate.GetDisplayCharacter());
+                }
+                
+                return;
+            }
+        }
+    }
 }

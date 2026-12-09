@@ -91,8 +91,10 @@ public class Player : Character
         _currentState = PlayerState.Right;
     }
 
+    // Allows the player to interact with objects.
     public override void Interact()
     {
-        // interact with crate
+        _playerAction.InteractWithCrate();
+        _playerAction.InteractWithGate();
     }
 }

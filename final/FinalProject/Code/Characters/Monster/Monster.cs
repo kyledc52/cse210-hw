@@ -7,9 +7,10 @@ public class Monster : Character
     private MonsterAction _monsterAction;
     private MonsterPatrol _monsterPatrol;
     private _MonsterState _currentMonsterState = _MonsterState.Patrol;
-    private int _alertDistance = 4;
+    private int _alertDistance = 5;
     private Stopwatch _attackTimer = new Stopwatch();
     private int _attackCooldown = 1;
+    private int _chaseRate = 310;
     private enum _MonsterState
     {
         Patrol,
@@ -83,7 +84,7 @@ public class Monster : Character
             if (IsNearPlayer(targetRow, targetCol, out int rowGap, out int colGap))
             {
                 // Start chasining player faster than patrol speed
-                _monsterAction.SetMovementDelay(500);
+                _monsterAction.SetMovementDelay(_chaseRate);
                 _monsterAction.Chase(targetRow, targetCol);
             }
             else
@@ -153,7 +154,7 @@ public class Monster : Character
             _attackTimer.Start();
         }
 
-        if (_attackTimer.Elapsed.Seconds >= _attackCooldown)
+        if (_attackTimer.Elapsed.TotalSeconds >= _attackCooldown)
         {
             _map.SubtractFromPlayerHealth(25);
             _attackTimer.Restart();

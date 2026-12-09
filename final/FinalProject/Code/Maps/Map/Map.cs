@@ -10,14 +10,13 @@ public class Map
     private int _colAmt = 0;
     private bool _isMainMap;
     private Gate _gate;
-    private Generator _generator;
     private Monster _monster;
     private Player _player;
     private CrateGroup _crateGroup;
-    private CrateInteraction _crateInteraction;
+    private WordUnscrableGame _wordGame = new WordUnscrableGame();
     private char _charUnderMonster;
     private char _charUnderPlayer;
-
+    private GateCode _gateCode = new GateCode();
     public Map(string mapName, int rowAmt, int colAmt, bool isMainMap = false)
     {
         _mapName = mapName;
@@ -27,9 +26,7 @@ public class Map
 
         _monster = new Monster(this);
         _player = new Player(14, 0, this);
-        _generator = new Generator(13, 12, 2, 3);
         _crateGroup = new CrateGroup();
-        _crateInteraction = new CrateInteraction();
 
         GenerateMap();
 
@@ -39,6 +36,31 @@ public class Map
             PlacePlayer();
             PlaceMonster();
         }
+    }
+
+    public Gate GetGate()
+    {
+        return _gate;
+    }
+
+    public GateCode GetGateCode()
+    {
+        return _gateCode;
+    }
+
+    public void InteractWithPlayer()
+    {
+        _player.Interact();
+    }
+    
+    public bool PlayerHealthIsZero()
+    {
+        if (_player.GetHealth() == 0)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public void SubtractFromPlayerHealth(int amt)
@@ -51,44 +73,60 @@ public class Map
         return _monster.GetPosition();
     }
 
-    public void InteractWithCrate()
+    public CrateGroup GetCrateGroup()
     {
-        (int playerRow, int playerCol) = _player.GetPosition();
-        List<Crate> crates = _crateGroup.GetCratesList();
-
-        foreach (Crate crate in crates)
-        {
-            if (crate.IsNextTo(playerRow, playerCol) && !crate.IsOpened())
-            {
-                crate.SetOpen();
-
-                (int row, int col, int height, int width) = crate.GetBounds();
-                FillArea(row, col, height, width, crate.GetDisplayCharacter(), crate.GetDisplayCharacter());
-                
-                return;
-            }
-        }
+        return _crateGroup;
     }
 
-    public bool IsPositionBlocked(int targetRow, int targetCol)
+    public WordUnscrableGame GetWordGame()
+    {
+        return _wordGame;
+    }
+
+    public bool HasEnteredGate()
+    {
+        (int playerRow, int playerCol) = _player.GetPosition();
+
+        return _gate.IsOpen() && _gate.IsInsideObject(playerRow, playerCol);
+    }
+
+    // Checks whether the specified position is occupied by a map object.
+    public bool IsPositionBlocked(int nextRowPos, int nextColPos)
     {
         for (int i = 0; i < _objects.Count; i++)
         {
             MapObject obj = _objects[i];
-            
-            // Get object position
-            // row goes with height & col goes with width
-            (int row, int col, int height, int width) = obj.GetBounds();
 
-            if (targetRow >= row && targetRow < row + height)
+            if (obj is Gate gate && gate.IsOpen())
             {
-                if (targetCol >= col && targetCol < col + width)
+                // Skip through the rest of the iteration
+                continue;
+            }
+            
+            // row goes with height & col goes with width
+            (int objRow, int objCol, int objHeight, int objWidth) = obj.GetBounds();
+
+            int objRowEnd = objRow + objHeight;
+            int objColEnd = objCol + objWidth;
+        
+            // Check if the next row position is within the objects verticle boundaries.
+            // nextRowPos >= objRow -> next row position is at or below objects starting row
+            // nextRowPos < objRowEnd -> next column position is before objects ending row
+            if (nextRowPos >= objRow && nextRowPos < objRowEnd) // Down is greater and up is less
+            {
+                // Check if next column position is within the object's horizontal boundaries.
+                // nextColPos >= objCol -> next column position is at or to the right of object column
+                // nextColPos < objColEnd -> next column position is before the objects ending column
+                if (nextColPos >= objCol && nextColPos < objColEnd)
                 {
+                    // Both conditions are true, which means the the next row position and next column position
+                    // are inside the object object.
                     return true;
                 }
             }
         }
 
+        // No objects are in next row position and next column position.
         return false;
     }
 
@@ -138,12 +176,12 @@ public class Map
         PlacePlayer();
     }
 
-    public bool IsInsideMap(int targetRow, int targetCol)
+    public bool IsInsideMap(int nextRow, int nextCol)
     {
-        if (targetRow >= 0 && targetRow < _rowAmt)
+        if (nextRow >= 0 && nextRow < _rowAmt)
         {
             // Inside row dimension
-            if (targetCol >= 0 && targetCol < _colAmt)
+            if (nextCol >= 0 && nextCol < _colAmt)
             {
                 // Inside col dimension
                 return true;
@@ -202,9 +240,6 @@ public class Map
         GenerateGate();
         _objects.Add(_gate);
 
-        GenerateGenerator();
-        _objects.Add(_generator);
-
         GenerateCrates();
     }
 
@@ -219,7 +254,7 @@ public class Map
 
         foreach (var (row, col) in posList)
         {
-            Crate crate = new Crate(row, col, 1, 1);
+            Crate crate = new Crate(this, row, col, 1, 1);
             _crateGroup.AddCrate(crate);
             
             _objects.Add(crate);
@@ -228,27 +263,12 @@ public class Map
         }
     }
 
-    private void GenerateGenerator()
-    {
-        if (!_isMainMap)
-        {
-            return;
-        }
-
-        (int row, int col, int height, int width) = _generator.GetBounds();
-
-        FillArea(row, col, height, width, '[', ']');
-
-        _generator.SetIndex(row, col);
-        _generator.SetSize(height, width);
-    }
-
     private void GenerateGate()
     {
         int gateWidth = 5; // Right Center
         int gateStart = (_colAmt - gateWidth) / 2; // Left Center
 
-        _gate = new Gate(0, gateStart, 1, gateWidth);
+        _gate = new Gate(_gateCode, this, 0, gateStart, 1, gateWidth);
 
         FillArea(0, gateStart, 1, gateWidth, '|', '|', '=');
     }
@@ -281,6 +301,7 @@ public class Map
         }
 
         Console.WriteLine($"Health: {_player.GetHealth()}      ");
+        _gateCode.Display();
     }
 
     public void ChangeChar(int row, int col, char c)

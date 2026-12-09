@@ -2,7 +2,7 @@ public class Crate : MapObject
 {
     private bool _isOpen = false;
 
-    public Crate(int row, int col, int height, int width) : base(row, col, height, width)
+    public Crate(Map map, int row, int col, int height, int width) : base(map, row, col, height, width)
     {
     }
 
@@ -26,8 +26,8 @@ public class Crate : MapObject
         return 'C';
     }
 
-    // Check to see if player is next to crate
-    public bool IsNextTo(int playerRow, int playerCol)
+    // Check to see if player is next to crate (1x1)
+    public override bool IsNextTo(int playerRow, int playerCol)
     {
         (int crateRow, int crateCol) = GetPositon();
 

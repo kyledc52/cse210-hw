@@ -4,17 +4,15 @@ public abstract class MapObject
     private int _col;
     private int _height;
     private int _width;
+    protected Map _map;
 
-    public MapObject(int row, int col, int height, int width)
+    public MapObject(Map map, int row, int col, int height, int width)
     {
+        _map = map;
         _row = row;
         _col = col;
         _height = height;
         _width = width;
-    }
-
-    public MapObject()
-    {
     }
 
     public (int, int, int, int) GetBounds() 
@@ -39,17 +37,12 @@ public abstract class MapObject
         _col = col;
     }
 
-    public bool isObject(int row, int col)
+    public bool IsInsideObject(int playerRow, int playerCol)
     {
         // checks 4 end and start for both row and column
         // adding height and width is always 1 more than need so we use less than.
-        return row >= _row && row < _row + _height && col >= _col && col < _col + _width;
+        return playerRow >= _row && playerRow < _row + _height && playerCol >= _col && playerCol < _col + _width;
     }
 
-    public bool IsNextTo(int userCurrentRow, int userCurrentCol)
-    {
-        // Same as isObject, but grow it by 1 tile on every side
-        // First 2 conditions check row start and row end, and the last 2 check col start and col end.
-        return userCurrentRow >= _row - 1 && userCurrentRow <= _row + _height && userCurrentCol >= _col - 1 && userCurrentCol <= _col + _width;
-    }
+    public abstract bool IsNextTo(int playerRow, int playerCol);
 }
