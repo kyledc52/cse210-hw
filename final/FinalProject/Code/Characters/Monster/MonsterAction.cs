@@ -13,25 +13,28 @@ public class MonsterAction
     private int _lastSeenPosCol;
     private int _returnTargetRow;
     private int _returnTargetCol;
-
     private bool _isNextToPlayerPosition;
 
+    // Initializes the monster's actions and gives it access to its patrol behavior.
     public MonsterAction(Monster monster, MonsterPatrol mPatrol)
     {
         _monster = monster;
         _monsterPatrol = mPatrol;
     }
 
+    // Returns the coordinates of the location the monster should return to when resuming its patrol.
     public (int, int) GetReturnRow()
     {
         return (_returnTargetRow, _returnTargetCol);
     }
 
+    // Sets how many milliseconds the monster must wait before moving again.
     public void SetMovementDelay(int milliseconds)
     {
         _movementDelay = milliseconds;
     } 
 
+    // Checks whether enough time has passed for the monster to make its next move.
     public bool IsTimeToMove()
     {
         // Count up til we get to movement delay value
@@ -40,10 +43,12 @@ public class MonsterAction
             _lastMoveTime = DateTime.Now;
             return true;
         }
+        
         // Console.WriteLine("Time to not move!");
         return false;
     }
 
+    // Calculates the monster's next position by moving one space toward the target.
     private (int row, int col) GetNextPosition(int newRow, int newCol, int rowGap, int colGap)
     {
         // What path should the monster take (take the biggest gap first until we reach the player)
@@ -61,6 +66,7 @@ public class MonsterAction
         return (newRow, newCol);
     }
 
+    // Updates the monster's position and checks whether it is directly next to the player.
     // newRow = The row the monster is trying to move to.
     // targetRow = The row the player is currently standing on.
     public void UpdateMonsterPosition(int nextMonsterRow, int nextMonsterCol, int playerRow, int playerCol, bool stopBeforeTarget)
@@ -75,7 +81,7 @@ public class MonsterAction
             // Player isn't here
             _monster.SetPosition(nextMonsterRow, nextMonsterCol);
         }
-        
+
         // Check the monster's actual position after attempting to move
         (int mRow, int mCol) = _monster.GetPosition();
 
@@ -85,6 +91,7 @@ public class MonsterAction
         _isNextToPlayerPosition = rowDistance + colDistance == 1; // 0 + 1 or 1 + 0
     }
 
+    // Moves the monster one space at a time toward a target and handles attacking when next to the player.
     // Makes monster move to specified target using SetPosition() -> Map uses those values to move
     // runs 1 space at a time
     private void MoveTowards(int targetRow, int targetCol, bool stopBeforeTarget = false)
@@ -119,6 +126,7 @@ public class MonsterAction
     }
 
 
+    // Makes monster move toward the player's current location while keeping track of where the player was last seen.
     // Tells monster where to go to chase the player down.
     public void Chase(int targetRow, int targetCol)
     {
@@ -129,7 +137,7 @@ public class MonsterAction
         if (_monster.IsNearPlayer(targetRow, targetCol, out int rowGap, out int colGap))
         {
             _monster.SetChaseState();
-            
+
             MoveTowards(targetRow, targetCol, true);
 
             _lastSeenPosRow = targetRow;
@@ -142,6 +150,7 @@ public class MonsterAction
         }
     }
 
+    // Searches the player's last known location and starts a timer before returning to patrol.
     public void Search(int targetRow, int targetCol)
     {
         // Break out of search if player is near by
@@ -168,7 +177,7 @@ public class MonsterAction
                 _monster.SetReturnToPatrolState();
                 ReturnToPatrol(_returnTargetRow, _returnTargetCol);
             }
-            
+
             return;
         }
 
@@ -176,6 +185,7 @@ public class MonsterAction
         MoveTowards(_lastSeenPosRow, _lastSeenPosCol);
     }
 
+    // Moves the monster back to its patrol area and resumes its patrol behavior once it arrives.
     public void ReturnToPatrol(int targetRow, int targetCol)
     {
         MoveTowards(targetRow, targetCol);

@@ -3,20 +3,21 @@ using System.Collections.Generic;
 
 public class Map
 {
-    List<List<char>> _map = new List<List<char>>();
-    List<MapObject> _objects = new List<MapObject>();
-    private string _mapName;
-    private int _rowAmt = 0;
-    private int _colAmt = 0;
-    private bool _isMainMap;
+    private List<List<char>> _map = new List<List<char>>();
+    private List<MapObject> _objects = new List<MapObject>();
+    private GateCode _gateCode = new GateCode();
+    private WordUnscrableGame _wordGame = new WordUnscrableGame();
     private Gate _gate;
     private Monster _monster;
     private Player _player;
     private CrateGroup _crateGroup;
-    private WordUnscrableGame _wordGame = new WordUnscrableGame();
+    private string _mapName;
+    private int _rowAmt = 0;
+    private int _colAmt = 0;
+    private bool _isMainMap;
     private char _charUnderMonster;
     private char _charUnderPlayer;
-    private GateCode _gateCode = new GateCode();
+
     public Map(string mapName, int rowAmt, int colAmt, bool isMainMap = false)
     {
         _mapName = mapName;
@@ -38,21 +39,25 @@ public class Map
         }
     }
 
+    // Return gate object
     public Gate GetGate()
     {
         return _gate;
     }
 
+    // Return the correct gate code
     public GateCode GetGateCode()
     {
         return _gateCode;
     }
 
+    // Allows the player to interact with objects
     public void InteractWithPlayer()
     {
         _player.Interact();
     }
     
+    // Returns if the player was defeated.
     public bool PlayerHealthIsZero()
     {
         if (_player.GetHealth() == 0)
@@ -63,26 +68,32 @@ public class Map
         return false;
     }
 
+    // Remove health from plauyer
     public void SubtractFromPlayerHealth(int amt)
     {
         _player.SubtractAmountFromHealth(25);
     }
 
+    // Returns current monster position
     public (int, int) GetMonsterPosition()
     {
         return _monster.GetPosition();
     }
 
+    // Returns the group of crates
     public CrateGroup GetCrateGroup()
     {
         return _crateGroup;
     }
 
+    // Returns the scramble game to be used for interaction
     public WordUnscrableGame GetWordGame()
     {
         return _wordGame;
     }
 
+    // Returns true if the player walked inside the gate. It's used to detect if the player escaped,
+    // which means the player won.
     public bool HasEnteredGate()
     {
         (int playerRow, int playerCol) = _player.GetPosition();
@@ -90,7 +101,7 @@ public class Map
         return _gate.IsOpen() && _gate.IsInsideObject(playerRow, playerCol);
     }
 
-    // Checks whether the specified position is occupied by a map object.
+    // Checks whether the specified position is occupied by a map object. Commentary added to help understand method
     public bool IsPositionBlocked(int nextRowPos, int nextColPos)
     {
         for (int i = 0; i < _objects.Count; i++)
@@ -130,11 +141,13 @@ public class Map
         return false;
     }
 
-    public (int, int) GetRowColPos()
+    // Returns the dimensions of the map
+    public (int, int) GetMapDimensions()
     {
         return (_rowAmt, _colAmt);
     }
 
+    // Places the monster on the map
     private void PlaceMonster()
     {
         (int row, int col) = _monster.GetPosition();
@@ -148,6 +161,7 @@ public class Map
         _map[row][col] = 'M';
     }
 
+    // Places the player on the map.
     private void PlacePlayer()
     {
         (int newRow, int newCol) = _player.GetPosition();
@@ -165,6 +179,7 @@ public class Map
         _map[newRow][newCol] = 'P';
     }
 
+    // Updates the player's position.
     public void MovePlayer()
     {
         (int oldRow, int oldCol) = _player.GetPosition();
@@ -176,6 +191,7 @@ public class Map
         PlacePlayer();
     }
 
+    // Forces the player to stay inside the map.
     public bool IsInsideMap(int nextRow, int nextCol)
     {
         if (nextRow >= 0 && nextRow < _rowAmt)
@@ -191,6 +207,7 @@ public class Map
         return false;
     }
 
+    // Updates monster postion
     public void MoveMonster()
     {
         (int oldRow, int oldCol) = _monster.GetPosition();
@@ -203,6 +220,7 @@ public class Map
         PlaceMonster();
     }
 
+    // Moves the monster on a delay
     public void MoveMonsterIfReady()
     {
         if (_monster.IsTimeToMoveMonster())
@@ -211,6 +229,7 @@ public class Map
         }
     }
 
+    // Gets player movement input to see which way the player should move
     public void SetPlayerInput(ConsoleKey key)
     {
         if (key == ConsoleKey.W)
@@ -235,6 +254,7 @@ public class Map
         }
     }
 
+    // Generates all defined objects, like crates and the gate onto the map
     public void GenerateObjects()
     {
         GenerateGate();
@@ -243,6 +263,7 @@ public class Map
         GenerateCrates();
     }
 
+    // Generates the crates onto the map
     public void GenerateCrates()
     {
         List<(int, int)> posList = [
@@ -263,6 +284,7 @@ public class Map
         }
     }
 
+    // Generates the Gate onto the map
     private void GenerateGate()
     {
         int gateWidth = 5; // Right Center
@@ -273,6 +295,7 @@ public class Map
         FillArea(0, gateStart, 1, gateWidth, '|', '|', '=');
     }
 
+    // Generates the map
     private void GenerateMap()
     {
         for (int row = 0; row < _rowAmt; row++)
@@ -288,6 +311,7 @@ public class Map
         }
     }
 
+    // Controls what the user sees on the map every 16 milliseconds.
     public void Display()
     {
         foreach (List<char> row in _map)
@@ -304,11 +328,13 @@ public class Map
         _gateCode.Display();
     }
 
+    // Changes a character on the map
     public void ChangeChar(int row, int col, char c)
     {
         _map[row][col] = c;
     }
 
+    // Changes a 2d area on the map
     public void FillArea(int row, int col, int height, int width,
         char startChar, char endChar, char middleChar = '~')
     {

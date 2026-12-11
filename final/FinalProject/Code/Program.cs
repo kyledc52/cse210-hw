@@ -14,7 +14,7 @@ class Program
         Console.CursorVisible = false;
 
         Console.Clear();
-        // DisplayMenu();
+        DisplayMenu();
         Console.Clear();
         
         DateTime lastPlayerMoveTime = DateTime.MinValue;
@@ -64,6 +64,7 @@ class Program
         }
     }
 
+    // Displays start menu and prompts user if they want to play the game
     public static void DisplayMenu()
     {
         Console.WriteLine("Welcome to the Escape Game!");

@@ -1,8 +1,10 @@
+// Manages the gate's four-digit code and tracks which digits the player has retrieved.
 public class GateCode
 {
     private List<CodePiece> _gateCode = new List<CodePiece>();
     private Random _random = new Random();
 
+    // Generates a random four-digit code when a GateCode object is created.
     public GateCode()
     {
         // randomly generate a code (only integers)
@@ -13,11 +15,13 @@ public class GateCode
         }
     }
 
+    // Returns the list of code pieces that make up the gate code.
     public List<CodePiece> GetGateGodeList()
     {
         return _gateCode;
     }
 
+    // Combines all the code pieces into a single string and returns the full code.
     public string GetGateCode()
     {
         string str = "";
@@ -27,6 +31,8 @@ public class GateCode
         }
         return str;
     }
+
+    // Checks whether every piece of the gate code has been retrieved.
     public bool HasFullCode()
     {
         for (int i = 0; i < _gateCode.Count; i++)
@@ -36,14 +42,15 @@ public class GateCode
                 return false;
             }
         }
-        
+
         return true;
     }
 
+    // Randomly selects one code piece that has not yet been retrieved.
     public void SetRandomPieceActive()
     {
         List<int> availablePieces = new List<int>();
-        
+
         for (int i = 0; i < _gateCode.Count; i++)
         {
             if (!_gateCode[i].IsRetrieved())
@@ -60,6 +67,7 @@ public class GateCode
         _gateCode[availablePieces[randomIndex]].SetAsRetrieved(); // Set that specified index as retrieved
     }
 
+    // Displays the gate code, showing retrieved digits and hiding the remaining digits.
     public void Display()
     {
         Console.Write("Code: ");

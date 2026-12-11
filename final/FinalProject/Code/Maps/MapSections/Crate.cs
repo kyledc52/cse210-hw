@@ -2,20 +2,24 @@ public class Crate : MapObject
 {
     private bool _isOpen = false;
 
+    // Initializes a crate at the specified position and dimensions on the map.
     public Crate(Map map, int row, int col, int height, int width) : base(map, row, col, height, width)
     {
     }
 
+    // Returns whether the crate has been opened.
     public bool IsOpened()
     {
         return _isOpen;
     }
 
+    // Changes the crate's state to open.
     public void SetOpen()
     {
         _isOpen = true;
     }
 
+    // Returns the character used to display the crate based on whether it is open or closed.
     public char GetDisplayCharacter()
     {
         if (_isOpen)
@@ -26,7 +30,7 @@ public class Crate : MapObject
         return 'C';
     }
 
-    // Check to see if player is next to crate (1x1)
+    // Determines whether the player is directly next to the crate (1x1 area)
     public override bool IsNextTo(int playerRow, int playerCol)
     {
         (int crateRow, int crateCol) = GetPositon();

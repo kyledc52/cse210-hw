@@ -22,6 +22,7 @@ public class WordUnscrableGame
     private int _attemptsPerGame = 3;
     private bool _gameWasPlayed = false;
 
+    // Selects an unused word, scrambles it, and returns both the original and scrambled versions.
     public (string, string) GetScrambleWord()
     {
         // Scramble the word
@@ -33,7 +34,7 @@ public class WordUnscrableGame
             {
                 scrambleWord = _words[randIndex].Scramble();
                 correctWord = _words[randIndex].GetWord();
-                
+
                 _words[randIndex].SetUsed();
                 break;
             }
@@ -42,6 +43,7 @@ public class WordUnscrableGame
         return (correctWord, scrambleWord);
     }
 
+    // Runs the word unscrambling game and checks whether the player guesses correctly.
     public bool PlayScrambleGame()
     {
         _gameWasPlayed = false;
@@ -51,7 +53,7 @@ public class WordUnscrableGame
             {
                 return false;
             }
-            
+
             // When timer gets over cooldownduration, then reset
             _playAgainCoolDownTimer.Reset();
         }
@@ -68,6 +70,7 @@ public class WordUnscrableGame
         Console.WriteLine($"Unscramble this word: {scrambledWord}.      ");
 
 
+        // Continues accepting guesses until the player runs out of attempts or time.
         while (amountOfAttempts < _attemptsPerGame && _gameTimer.Elapsed.TotalSeconds < _gameDurationAllowed)
         {
             string guess = GetUserWordGuess();
@@ -92,11 +95,13 @@ public class WordUnscrableGame
         return false;
     }
 
+    // Checks whether a game was started during the most recent call to PlayScrambleGame.
     public bool WasGamePlayed()
     {
         return _gameWasPlayed;
     }
 
+    // Reads the player's guess, removes surrounding whitespace, and converts it to uppercase.
     public string GetUserWordGuess()
     {
         return Console.ReadLine().Trim().ToUpper();

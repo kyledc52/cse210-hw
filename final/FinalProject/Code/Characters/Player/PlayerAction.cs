@@ -3,12 +3,14 @@ public class PlayerAction
     private Player _player;
     private Map _map;
 
+    // Initializes the player's action handler with references to the player and the map.
     public PlayerAction(Player player, Map map)
     {
         _player = player;
         _map = map;
     }
 
+    // Moves the player one space in the direction of their current movement state.
     public void Move()
     {
         (int row, int col) = _player.GetPosition();
@@ -17,26 +19,21 @@ public class PlayerAction
 
         if (_player.IsMovingForward())
         {
-            // _player.SetPosition(row - 1, col);
             newRow = row - 1;
             newCol = col;
         }
         else if (_player.IsMovingBackwards())
         {
-            // _player.SetPosition(row + 1, col);
             newRow = row + 1;
             newCol = col;
         }
         else if (_player.IsMovingLeft())
         {
-            // _player.SetPosition(row, col - 1);
             newRow = row;
-            // here
             newCol = col - 1;
         }
         else if (_player.IsMovingRight())
         {
-            // _player.SetPosition(row, col + 1);
             newRow = row;
             newCol = col + 1;
         }
@@ -52,7 +49,7 @@ public class PlayerAction
         }
     }
 
-    // Checks to see if the player is going to go to where the monster is. We don't want that
+    // Checks whether the monster is occupying the position the player is trying to move to.
     public bool IsMonsterAtPostion(int pRow, int pCol)
     {
         (int mRow, int mCol) = _map.GetMonsterPosition();
@@ -60,6 +57,7 @@ public class PlayerAction
         return pRow == mRow && pCol == mCol;
     }
 
+    // Checks whether the player is next to the gate and allows them to attempt to enter its code.
     public void InteractWithGate()
     {
         Gate gate = _map.GetGate();
@@ -71,6 +69,7 @@ public class PlayerAction
         }
     }
 
+    // Checks whether the player is next to a closed crate and starts the word game to unlock it.
     public void InteractWithCrate()
     {
         CrateGroup crategroup = _map.GetCrateGroup();
@@ -100,7 +99,7 @@ public class PlayerAction
                     (int row, int col, int height, int width) = crate.GetBounds();
                     _map.FillArea(row, col, height, width, crate.GetDisplayCharacter(), crate.GetDisplayCharacter());
                 }
-                
+
                 return;
             }
         }

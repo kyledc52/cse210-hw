@@ -1,4 +1,3 @@
-
 using System.Diagnostics;
 
 public class Monster : Character
@@ -11,6 +10,8 @@ public class Monster : Character
     private Stopwatch _attackTimer = new Stopwatch();
     private int _attackCooldown = 1;
     private int _chaseRate = 310;
+
+    // Represents the different behavior states the monster can be in.
     private enum _MonsterState
     {
         Patrol,
@@ -19,63 +20,74 @@ public class Monster : Character
         ReturnToPatrol
     }
 
+    // Initializes the monster, creates its patrol area, and starts its patrol behavior.
     public Monster(Map map)
     {
         _map = map;
 
-        (int rowAmt, int colAmt) = _map.GetRowColPos();
+        (int rowAmt, int colAmt) = _map.GetMapDimensions();
         _monsterPatrol = new MonsterPatrol(this, rowAmt / 2, colAmt / 2, 4, 7);
         _monsterPatrol.Patrol();
 
         _monsterAction = new MonsterAction(this, _monsterPatrol);
     }
 
+    // Returns the monster's current behavior state.
     public Enum GetCurrentMonsterState()
     {
         return _currentMonsterState;
     }
 
+    // Checks whether the monster is currently patrolling.
     public bool IsPatrolling()
     {
         return _currentMonsterState == _MonsterState.Patrol;
     }
 
+    // Checks whether the monster is currently chasing the player.
     public bool IsChasing()
     {
         return _currentMonsterState == _MonsterState.Chase;
     }
 
+    // Checks whether the monster is currently searching for the player.
     public bool IsSearching()
     {
         return _currentMonsterState == _MonsterState.Search;
     }
 
+    // Checks whether the monster is returning to its patrol area.
     public bool IsReturningToPatrol()
     {
         return _currentMonsterState == _MonsterState.ReturnToPatrol;
     }
 
+    // Changes the monster's current state to Patrol.
     public void SetPatrolState()
     {
         _currentMonsterState = _MonsterState.Patrol;
     }
 
+    // Changes the monster's current state to Chase.
     public void SetChaseState()
     {
         _currentMonsterState = _MonsterState.Chase;
     }
 
+    // Changes the monster's current state to Search.
     public void SetSearchState()
     {
         _currentMonsterState = _MonsterState.Search;
     }
 
+    // Changes the monster's current state to ReturnToPatrol.
     public void SetReturnToPatrolState()
     {
         _currentMonsterState = _MonsterState.ReturnToPatrol;
     }
 
     // Brain of monster
+    // Determines which behavior the monster should perform based on its current state and the player's position.
     public void UpdateBehavior(int targetRow, int targetCol)
     {
         if (_currentMonsterState == _MonsterState.Patrol)
@@ -112,6 +124,7 @@ public class Monster : Character
         }
     }
 
+    // Determines whether the player is close enough for the monster to detect them.
     public bool IsNearPlayer(int targetRow, int targetCol, out int rowGap, out int colGap) // y, x
     {
         // Get monster position
@@ -130,22 +143,26 @@ public class Monster : Character
         return distance < _alertDistance;
     }
 
+    // Checks whether enough time has passed for the monster to move again.
     public bool IsTimeToMoveMonster()
     {
         bool move = _monsterAction.IsTimeToMove();
         return move;
     }
 
+    // Returns the map that the monster belongs to.
     public Map GetMap()
     {
         return _map;
     }
 
+    // Returns the stopwatch used to track the monster's attack cooldown.
     public Stopwatch GetAttackTimer()
     {
         return _attackTimer;
     }
 
+    // Attacks the player and uses a timer to control how frequently damage can be dealt.
     public override void Interact()
     {
         // Attack player

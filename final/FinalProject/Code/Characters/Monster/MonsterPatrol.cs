@@ -7,8 +7,11 @@ public class MonsterPatrol
     private int _radiusCol;
     private double _angle = 0;
     private double _step = 0.25;
+    private int _direction = 1;
+
     private List<(int, int)> _patrolPoints = new List<(int, int)>();
 
+    // Initializes the monster's patrol area and calculates the points along its elliptical path.
     public MonsterPatrol(Monster monster, int centerRow, int centerCol, int radiusRow, int radiusCol)
     {
         _monster = monster;
@@ -20,16 +23,27 @@ public class MonsterPatrol
         CalculatePatrolPoints();
     }
 
+    // Returns the list of coordinates that make up the monster's patrol path.
     public List<(int, int)> GetPatrolPoints()
     {
         return _patrolPoints;
     }
-    
+
+    // Makes the monster change movement direction (5%)
+    public void RandomlyChangeDirection()
+    {
+        if (new Random().Next(0, 100) < 5)
+        {
+            _direction *= -1;
+        }
+    }
+
+    // Moves the monster to the next position along its elliptical patrol path.
     public void Patrol()
     {
         // Triangles tell us where a point is on a circle
-
-        _angle += _step;
+        RandomlyChangeDirection();
+        _angle += _step * _direction;
 
         // Cosine is X value -> links with columns
         // Cosine gives us the X value (col value)
@@ -42,16 +56,20 @@ public class MonsterPatrol
         _monster.SetPosition(row, col);
     }
 
+    // Calculates the angle that corresponds to a given position so the monster can resume its patrol from that location.
     public void SetPatrolPosition(int targetRow, int targetCol)
     {
-        // Opposite of elipse calculation to find angle
-        // undo translate and scaling
+        // Calculate the position's relative distance from the center of the ellipse.
+        // Divide by the radius to undo the scaling used in the ellipse calculation.
         double colRatio = (targetCol - _centerCol) / (double)_radiusCol;
         double rowRatio = (targetRow - _centerRow) / (double)_radiusRow;
 
+        // Use Atan2 to calculate the angle of this position around the ellipse.
+        // This allows the monster to resume its patrol from the correct point.
         _angle = Math.Atan2(rowRatio, colRatio);
     }
-    
+
+    // Generates and stores the unique coordinates along the monster's elliptical patrol path.
     public void CalculatePatrolPoints()
     {
         // One full rotation is equivalent to 2 Pi radians (360 degrees)
@@ -68,6 +86,7 @@ public class MonsterPatrol
         }
     }
 
+    // Finds and returns the patrol point that is closest to the monster's current position.
     public (int, int) GetClosestPoint()
     {
         (int mRow, int mCol) = _monster.GetPosition();
@@ -92,7 +111,8 @@ public class MonsterPatrol
 
         return closestPoint;
     }
-    
+
+    // Calculates the straight-line distance between two positions on the map.
     public double CalculateDistance((int row1, int col1) pos1, (int row2, int col2) pos2)
     {
         // Distance formula
