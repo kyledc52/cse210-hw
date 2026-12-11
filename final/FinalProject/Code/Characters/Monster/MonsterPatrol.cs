@@ -30,7 +30,7 @@ public class MonsterPatrol
     }
 
     // Makes the monster change movement direction (5%)
-    public void RandomlyChangeDirection()
+    private void RandomlyChangeDirection()
     {
         if (new Random().Next(0, 100) < 5)
         {
@@ -70,7 +70,7 @@ public class MonsterPatrol
     }
 
     // Generates and stores the unique coordinates along the monster's elliptical patrol path.
-    public void CalculatePatrolPoints()
+    private void CalculatePatrolPoints()
     {
         // One full rotation is equivalent to 2 Pi radians (360 degrees)
         for (double angle = 0; angle <= Math.PI * 2; angle += _step)
@@ -113,7 +113,7 @@ public class MonsterPatrol
     }
 
     // Calculates the straight-line distance between two positions on the map.
-    public double CalculateDistance((int row1, int col1) pos1, (int row2, int col2) pos2)
+    private double CalculateDistance((int row1, int col1) pos1, (int row2, int col2) pos2)
     {
         // Distance formula
         double distance = Math.Sqrt(

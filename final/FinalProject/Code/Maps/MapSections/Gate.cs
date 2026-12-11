@@ -40,12 +40,6 @@ public class Gate : MapObject
         return false;
     }
 
-    // Changes the gate's state to open.
-    public void SetOpen()
-    {
-        _gateIsOpen = true;
-    }
-
     // Prompts the player to enter the gate code and checks whether it is correct.
     public void EnterCode()
     {

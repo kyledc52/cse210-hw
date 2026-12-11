@@ -102,7 +102,7 @@ public class WordUnscrableGame
     }
 
     // Reads the player's guess, removes surrounding whitespace, and converts it to uppercase.
-    public string GetUserWordGuess()
+    private string GetUserWordGuess()
     {
         return Console.ReadLine().Trim().ToUpper();
     }

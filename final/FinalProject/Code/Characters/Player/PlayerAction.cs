@@ -50,7 +50,7 @@ public class PlayerAction
     }
 
     // Checks whether the monster is occupying the position the player is trying to move to.
-    public bool IsMonsterAtPostion(int pRow, int pCol)
+    private bool IsMonsterAtPostion(int pRow, int pCol)
     {
         (int mRow, int mCol) = _map.GetMonsterPosition();
 

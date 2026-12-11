@@ -13,12 +13,6 @@ public class Crate : MapObject
         return _isOpen;
     }
 
-    // Changes the crate's state to open.
-    public void SetOpen()
-    {
-        _isOpen = true;
-    }
-
     // Returns the character used to display the crate based on whether it is open or closed.
     public char GetDisplayCharacter()
     {
